@@ -1,9 +1,10 @@
-# EyeSight Proctor — Competitive Exam Anti-Cheating & Webcam Proctoring System
+# SightLine Proctor (EyeSight Proctor) — Competitive Exam Anti-Cheating & Webcam Proctoring System
 
 ![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688)
 ![SQLAlchemy 2.0](https://img.shields.io/badge/SQLAlchemy-2.0-orange)
 ![WebSockets](https://img.shields.io/badge/Realtime-WebSockets-purple)
+[![CI](https://github.com/Ushasridunna/SightLine-Proctor/actions/workflows/ci.yml/badge.svg)](https://github.com/Ushasridunna/SightLine-Proctor/actions/workflows/ci.yml)
 
 **EyeSight Proctor** is an end-to-end online examination and automated AI/computer-vision proctoring platform engineered for high-stakes competitive assessments. It prevents **mass copying**, **screen/photo leaks**, **impersonation**, **secondary device usage**, and **external helper intrusions** using real-time webcam tracking, biometric baseline matching, microphone disturbance analysis, browser lockdown guards, and a live Proctor Command Center.
 
@@ -89,19 +90,41 @@ tests/
 
 ---
 
-## Quickstart
+## Quickstart (Run Locally)
 
-### 1. Run the Server
-```powershell
+> **Note:** GitHub hosts source code only. To open the web portals below, start the FastAPI server locally first.
+
+### 1. Clone & Install
+```bash
+git clone https://github.com/Ushasridunna/SightLine-Proctor.git
+cd SightLine-Proctor
+pip install -r requirements.txt
+```
+
+### 2. Start the Local Server
+```bash
 python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-### 2. Access the Portals
+### 3. Open Local Portals (once server is running)
 - **Candidate Exam Portal:** `http://127.0.0.1:8000/`
 - **Proctor Command Center:** `http://127.0.0.1:8000/proctor` (default passcode: `proctor123`, configurable via `PROCTOR_PASSCODE`)
 - **OpenAPI / Swagger Docs:** `http://127.0.0.1:8000/docs`
 
-### 3. Run the Automated Test Suite
-```powershell
+### 4. Run the Automated Test Suite
+```bash
 python -m unittest discover -s tests -v
 ```
+
+---
+
+## Cloud Deployment (Public Live Link)
+
+This repository includes ready-to-use deployment files so you can publish a permanent live HTTPS URL (required by browsers for webcam `getUserMedia()` on non-localhost domains):
+
+- **Render (Free Blueprint):** Connect `Ushasridunna/SightLine-Proctor` in [Render](https://render.com/) -> **New Blueprint** (uses [`render.yaml`](render.yaml) automatically).
+- **Docker:**
+  ```bash
+  docker build -t sightline-proctor .
+  docker run -p 8000:8000 -e PROCTOR_PASSCODE=proctor123 sightline-proctor
+  ```
