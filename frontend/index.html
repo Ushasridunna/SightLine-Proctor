@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EyeSight Proctor — Online Exam Portal</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">👁</div>
+      <div>
+        <div>EyeSight Proctor</div>
+        <div class="small muted" style="font-weight: 500; font-size: 0.74rem;">Automated Webcam &amp; Browser Integrity</div>
+      </div>
+    </div>
+    <nav class="nav-actions">
+      <a class="btn btn-secondary btn-sm" href="/proctor">Proctor Console</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div style="margin-bottom: 1.5rem;">
+      <h1 style="margin-bottom: 0.3rem; font-size: 1.7rem;">Online Proctored Examinations</h1>
+      <p class="muted" style="margin: 0;">Select your assessment, verify your webcam framing, and begin your supervised exam session.</p>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem;">
+          <h2 style="margin: 0; font-size: 1.15rem;">1. Available Assessments</h2>
+          <span class="badge badge-info" id="exam-count-badge">Loading...</span>
+        </div>
+        <div id="exam-list" class="exam-list">
+          <div class="muted small">Fetching exams...</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 style="font-size: 1.15rem; margin-bottom: 0.9rem;">2. Candidate Check-In &amp; Camera Test</h2>
+
+        <form id="checkin-form">
+          <div class="form-group">
+            <label for="student-name">Full Name</label>
+            <input id="student-name" class="input" type="text" placeholder="e.g. Aarav Sharma" required />
+          </div>
+          <div class="form-group">
+            <label for="student-email">Email Address</label>
+            <input id="student-email" class="input" type="email" placeholder="aarav@university.edu" required />
+          </div>
+          <div class="form-group">
+            <label for="student-id">Student / Candidate ID (Optional)</label>
+            <input id="student-id" class="input" type="text" placeholder="e.g. CS-2026-041" />
+          </div>
+
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+              <label style="margin: 0;">Webcam Pre-Flight Check</label>
+              <div style="display: flex; gap: 0.4rem;">
+                <button type="button" id="preview-recenter-btn" class="btn btn-secondary btn-sm hidden">Re-center</button>
+                <button type="button" id="test-cam-btn" class="btn btn-secondary btn-sm">Enable Camera</button>
+              </div>
+            </div>
+            <div class="webcam-box" id="preview-webcam-box">
+              <video id="preview-video" autoplay playsinline muted></video>
+              <canvas id="sim-canvas" class="cam-source hidden" width="320" height="240"></canvas>
+              <canvas id="preview-overlay" class="tracking-overlay" width="320" height="240"></canvas>
+              <div class="cam-overlay-pill" id="cam-status-pill">
+                <span class="dot warn" id="cam-dot"></span>
+                <span id="cam-status-text">Camera not started</span>
+              </div>
+              <div id="preview-distraction-pill" class="distraction-pill hidden"></div>
+            </div>
+            <div id="cam-error-box" class="alert-banner alert-warning hidden" style="margin-top: 0.65rem; margin-bottom: 0;">
+              <div id="cam-error-msg"></div>
+              <label style="display: flex; align-items: center; gap: 0.45rem; margin-top: 0.5rem; font-weight: 600; cursor: pointer;">
+                <input type="checkbox" id="sim-cam-checkbox" />
+                <span>Use simulated test camera (no physical webcam detected)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="alert-banner alert-info small" style="margin-bottom: 1rem;">
+            <strong>Proctoring Rules:</strong> Your webcam stays active during the exam. Periodic snapshots are analyzed for face presence and gaze direction. Tab switching, exiting fullscreen, and copy/paste are logged.
+          </div>
+
+          <label style="display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.86rem; margin-bottom: 1rem; cursor: pointer;">
+            <input type="checkbox" id="consent-checkbox" required style="margin-top: 0.2rem;" />
+            <span>I consent to webcam monitoring and browser integrity checks during this exam.</span>
+          </label>
+
+          <button type="submit" id="start-exam-btn" class="btn btn-primary" style="width: 100%;" disabled>
+            Start Proctored Exam
+          </button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="/static/js/index.js"></script>
+</body>
+</html>

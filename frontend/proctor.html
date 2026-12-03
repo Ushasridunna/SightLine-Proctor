@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proctor Console — EyeSight Proctor</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">👁</div>
+      <div>
+        <div>EyeSight Proctor Console</div>
+        <div class="small muted" style="font-weight: 500; font-size: 0.74rem;">Live Surveillance &amp; Integrity Review</div>
+      </div>
+    </div>
+    <nav class="nav-actions">
+      <span class="badge badge-neutral" id="ws-status-badge">Disconnected</span>
+      <button type="button" id="open-create-exam-btn" class="btn btn-primary btn-sm hidden">+ Create Exam</button>
+      <a class="btn btn-secondary btn-sm" href="/">Student Portal</a>
+      <button type="button" id="logout-btn" class="btn btn-secondary btn-sm hidden">Sign Out</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Login View -->
+    <section id="login-card" class="card" style="max-width: 420px; margin: 3rem auto;">
+      <h2 style="margin-bottom: 0.4rem;">Proctor Authentication</h2>
+      <p class="small muted" style="margin-bottom: 1.1rem;">Sign in with your proctor passcode to monitor live candidate sessions and review integrity snapshots.</p>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="proctor-passcode">Passcode</label>
+          <input id="proctor-passcode" class="input" type="password" placeholder="Enter passcode" required />
+          <div class="small muted" style="margin-top: 0.35rem;">Default local demo passcode: <code>proctor123</code></div>
+        </div>
+        <div id="login-error" class="alert-banner alert-danger hidden"></div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Access Console</button>
+      </form>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="dashboard-view" class="hidden">
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="small muted">Active Sessions</div>
+          <div class="kpi-value" id="kpi-active">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="small muted">Total Sessions</div>
+          <div class="kpi-value" id="kpi-total">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="small muted">High / Critical Risk</div>
+          <div class="kpi-value" id="kpi-flagged" style="color: var(--danger);">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="small muted">Average Score</div>
+          <div class="kpi-value" id="kpi-avg-score">—</div>
+        </div>
+      </div>
+
+      <div class="proctor-layout">
+        <!-- Sessions Table -->
+        <section class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.9rem;">
+            <h2 style="margin: 0; font-size: 1.1rem;">Candidate Sessions</h2>
+            <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;" id="filter-tabs">
+              <button type="button" class="btn btn-primary btn-sm" data-status="">All</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-status="in_progress">Live</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-status="submitted">Submitted</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-status="terminated">Terminated</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Feed</th>
+                  <th>Candidate</th>
+                  <th>Status</th>
+                  <th>Gaze / Cam</th>
+                  <th>Risk</th>
+                  <th>Score</th>
+                </tr>
+              </thead>
+              <tbody id="sessions-tbody">
+                <tr><td colspan="6" class="muted">Loading sessions...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Inspector Drawer -->
+        <section class="card" id="inspector-card">
+          <div id="inspector-empty" class="muted" style="text-align: center; padding: 2.5rem 1rem;">
+            Select a candidate session on the left to inspect live webcam snapshots, gaze tracking logs, and proctor controls.
+          </div>
+
+          <div id="inspector-content" class="hidden">
+            <div style="display: flex; justify-content: space-between; align-items: start; gap: 0.75rem; margin-bottom: 0.85rem;">
+              <div>
+                <h2 id="insp-name" style="margin: 0; font-size: 1.15rem;">Candidate</h2>
+                <div id="insp-meta" class="small muted"></div>
+              </div>
+              <div style="display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap;">
+                <span id="insp-id-badge" class="badge badge-info">ID: 100%</span>
+                <span id="insp-risk-badge" class="badge badge-low">LOW</span>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.85rem;" id="insp-actions">
+              <input id="warn-input" class="input" type="text" placeholder="Send instant warning to candidate..." style="flex: 1; min-width: 170px;" />
+              <button type="button" id="send-warn-btn" class="btn btn-warning btn-sm">Warn</button>
+              <button type="button" id="terminate-btn" class="btn btn-danger btn-sm">Terminate</button>
+              <button type="button" id="export-report-btn" class="btn btn-secondary btn-sm">Export Forensic JSON</button>
+            </div>
+
+            <div id="insp-breakdown-wrap" style="margin-bottom: 1rem;">
+              <h4 style="margin-bottom: 0.45rem; font-size: 0.92rem;">Violation Analytics Breakdown</h4>
+              <div id="insp-breakdown-chart"></div>
+            </div>
+
+            <h4 style="margin-bottom: 0.45rem; font-size: 0.92rem;">Snapshot Evidence Gallery</h4>
+            <div id="insp-snapshots" class="snapshot-grid" style="margin-bottom: 1rem;"></div>
+
+            <h4 style="margin-bottom: 0.45rem; font-size: 0.92rem;">Proctoring Event Timeline</h4>
+            <div id="insp-events" class="event-feed" style="margin-bottom: 1rem;"></div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="proctor-notes">Proctor Review Notes</label>
+              <div style="display: flex; gap: 0.5rem;">
+                <textarea id="proctor-notes" class="textarea" rows="2" placeholder="Add review observations..."></textarea>
+                <button type="button" id="save-notes-btn" class="btn btn-secondary btn-sm" style="align-self: flex-end;">Save</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- Create Exam Modal -->
+  <div id="create-exam-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3 style="margin: 0;">Create Proctored Exam</h3>
+        <button type="button" id="close-exam-modal" class="btn btn-secondary btn-sm">Close</button>
+      </div>
+      <form id="create-exam-form">
+        <div class="form-group">
+          <label for="new-exam-title">Exam Title</label>
+          <input id="new-exam-title" class="input" type="text" required placeholder="e.g. Data Structures & Algorithms" />
+        </div>
+        <div class="form-group">
+          <label for="new-exam-desc">Description</label>
+          <textarea id="new-exam-desc" class="textarea" rows="2" placeholder="Topics covered..."></textarea>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+          <div class="form-group">
+            <label for="new-exam-duration">Duration (Minutes)</label>
+            <input id="new-exam-duration" class="input" type="number" min="1" max="240" value="20" required />
+          </div>
+          <div class="form-group">
+            <label for="new-exam-pass">Passing Score (%)</label>
+            <input id="new-exam-pass" class="input" type="number" min="0" max="100" value="60" required />
+          </div>
+        </div>
+        <div style="display: flex; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+          <label class="small" style="display: flex; align-items: center; gap: 0.4rem; cursor: pointer;">
+            <input type="checkbox" id="new-exam-shuffle-q" checked />
+            <span>Shuffle Questions per Candidate</span>
+          </label>
+          <label class="small" style="display: flex; align-items: center; gap: 0.4rem; cursor: pointer;">
+            <input type="checkbox" id="new-exam-shuffle-opt" checked />
+            <span>Shuffle Answer Options</span>
+          </label>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin: 0.75rem 0;">
+          <strong class="small">Questions</strong>
+          <button type="button" id="add-question-btn" class="btn btn-secondary btn-sm">+ Add Question</button>
+        </div>
+        <div id="new-questions-list" style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem;"></div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Publish Exam</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/proctor.js"></script>
+</body>
+</html>
